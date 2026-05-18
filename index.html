@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATS CV Builder — Template Profesional</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --olive: #4a5240; --olive-light: #6b7160; --olive-pale: #f0ede6;
+  --cream: #faf8f4; --warm-white: #ffffff; --accent: #8b7355; --accent-light: #c4a882;
+  --text-dark: #1e1e1c; --text-mid: #4a4844; --text-light: #8a8784;
+  --border: #ddd9d2; --border-light: #ede9e2; --success: #4a7c59;
+  --sidebar-w: 430px; --radius: 10px; --font-ui: 'DM Sans', sans-serif;
+}
+
+body { font-family: var(--font-ui); background: var(--cream); color: var(--text-dark); min-height: 100vh; display: flex; flex-direction: column; }
+
+header {
+  background: var(--olive); color: #fff; padding: 0 1.5rem; height: 54px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 100;
+}
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; }
+.brand-dot { width: 7px; height: 7px; background: var(--accent-light); border-radius: 50%; }
+.header-actions { display: flex; gap: 8px; align-items: center; }
+.btn {
+  font-family: var(--font-ui); font-size: 12.5px; font-weight: 500;
+  padding: 7px 14px; border-radius: 6px; cursor: pointer; border: none;
+  transition: all 0.15s; display: inline-flex; align-items: center; gap: 5px;
+}
+.btn-ghost { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+.btn-ghost:hover { background: rgba(255,255,255,0.2); }
+.btn-primary { background: var(--accent-light); color: #3a3020; font-weight: 600; }
+.btn-primary:hover { filter: brightness(1.07); }
+.btn-danger { background: transparent; color: #c0392b; border: 1px solid #e8b4b0; font-size: 11px; padding: 4px 9px; }
+.btn-danger:hover { background: #fef0ef; }
+.btn-add {
+  background: var(--olive-pale); color: var(--olive); border: 1.5px dashed var(--accent-light);
+  font-size: 12.5px; padding: 8px 14px; width: 100%; justify-content: center;
+  margin-top: 8px; border-radius: var(--radius);
+}
+.btn-add:hover { background: #e8e3d8; }
+
+.app-body { display: flex; flex: 1; height: calc(100vh - 54px); overflow: hidden; }
+
+.form-panel {
+  width: var(--sidebar-w); min-width: var(--sidebar-w); background: var(--warm-white);
+  border-right: 1px solid var(--border); overflow-y: auto; display: flex; flex-direction: column;
+}
+.form-panel::-webkit-scrollbar { width: 3px; }
+.form-panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+.tabs {
+  display: flex; border-bottom: 1px solid var(--border); background: var(--warm-white);
+  position: sticky; top: 0; z-index: 10;
+}
+.tab-btn {
+  flex: 1; padding: 12px 4px; font-family: var(--font-ui); font-size: 11px; font-weight: 500;
+  color: var(--text-light); background: none; border: none; cursor: pointer;
+  border-bottom: 2px solid transparent; transition: all 0.15s;
+}
+.tab-btn.active { color: var(--olive); border-bottom-color: var(--olive); }
+.tab-btn:hover:not(.active) { color: var(--text-mid); }
+.tab-content { display: none; padding: 16px 16px 90px; }
+.tab-content.active { display: block; }
+
+.form-section { margin-bottom: 20px; }
+.section-label {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.08em; color: var(--text-light);
+  text-transform: uppercase; margin-bottom: 9px; display: flex; align-items: center; gap: 6px;
+}
+.section-label::after { content: ''; flex: 1; height: 1px; background: var(--border-light); }
+
+label { display: block; font-size: 11.5px; font-weight: 500; color: var(--text-mid); margin-bottom: 4px; margin-top: 10px; }
+input[type="text"], input[type="email"], input[type="tel"], textarea, select {
+  width: 100%; padding: 8px 11px; border: 1px solid var(--border); border-radius: 7px;
+  font-family: var(--font-ui); font-size: 12.5px; color: var(--text-dark);
+  background: var(--warm-white); transition: border-color 0.15s, box-shadow 0.15s; outline: none;
+}
+input:focus, textarea:focus, select:focus { border-color: var(--olive-light); box-shadow: 0 0 0 3px rgba(74,82,64,0.08); }
+textarea { resize: vertical; min-height: 74px; line-height: 1.5; }
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.row-2 label { margin-top: 0; }
+
+.entry-card {
+  background: var(--olive-pale); border: 1px solid var(--border-light);
+  border-radius: var(--radius); padding: 11px 13px; margin-bottom: 8px;
+}
+.entry-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; }
+.entry-card-title { font-size: 11.5px; font-weight: 600; color: var(--olive); }
+.entry-card label { margin-top: 6px; }
+.entry-card input, .entry-card textarea { background: var(--warm-white); }
+
+.skills-container {
+  display: flex; flex-wrap: wrap; gap: 5px; min-height: 32px;
+  padding: 6px; border: 1px solid var(--border); border-radius: 7px;
+  background: var(--warm-white); margin-top: 6px;
+}
+.skill-chip {
+  background: var(--olive); color: #fff; font-size: 11px; padding: 3px 9px;
+  border-radius: 20px; display: flex; align-items: center; gap: 4px; cursor: pointer;
+}
+.skill-chip:hover { opacity: 0.82; }
+.skill-chip .remove { font-size: 12px; line-height: 1; }
+.skill-input-row { display: flex; gap: 7px; margin-top: 7px; }
+.skill-input-row input { margin: 0; }
+.skill-input-row button {
+  flex-shrink: 0; background: var(--olive); color: #fff; border: none;
+  border-radius: 7px; padding: 8px 13px; cursor: pointer; font-size: 17px; line-height: 1;
+}
+.skill-input-row button:hover { background: var(--olive-light); }
+
+.ats-score {
+  background: var(--olive-pale); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 11px 13px; margin-bottom: 13px;
+}
+.ats-score-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.ats-score-label { font-size: 11px; font-weight: 600; color: var(--olive); }
+.ats-score-num { font-size: 18px; font-weight: 700; color: var(--olive); }
+.ats-bar { height: 5px; background: var(--border); border-radius: 10px; overflow: hidden; }
+.ats-fill { height: 100%; background: linear-gradient(90deg, var(--accent-light), var(--success)); border-radius: 10px; transition: width 0.4s; }
+.ats-tips { margin-top: 7px; font-size: 10.5px; color: var(--text-mid); line-height: 1.6; }
+.ats-tip { display: flex; gap: 5px; margin-top: 3px; align-items: flex-start; }
+.ats-tip .dot { width: 5px; height: 5px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+.dot-green { background: #4a7c59; } .dot-amber { background: #c4871a; } .dot-red { background: #c0392b; }
+
+/* ── COLOR PICKER TAB ── */
+.picker-intro {
+  font-size: 12px; color: var(--text-mid); line-height: 1.6; margin-bottom: 14px;
+  padding: 11px 13px; background: var(--olive-pale); border-radius: 8px;
+  border: 1px solid var(--border-light);
+}
+.color-swatches {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px;
+}
+.swatch-card {
+  border-radius: 9px; overflow: hidden; cursor: pointer;
+  border: 2.5px solid transparent; transition: all 0.18s; position: relative;
+}
+.swatch-card:hover { transform: translateY(-2px); box-shadow: 0 5px 14px rgba(0,0,0,0.13); }
+.swatch-card.active { border-color: #222; box-shadow: 0 0 0 1px rgba(0,0,0,0.18); }
+.swatch-top { height: 32px; }
+.swatch-bot { height: 14px; }
+.swatch-label {
+  font-size: 9px; font-weight: 600; letter-spacing: 0.02em;
+  padding: 4px 5px; background: #fff; color: var(--text-mid);
+  text-align: center; border-top: 1px solid var(--border-light);
+}
+.swatch-check {
+  position: absolute; top: 5px; right: 5px;
+  width: 15px; height: 15px; border-radius: 50%;
+  background: rgba(255,255,255,0.92); display: none;
+  align-items: center; justify-content: center;
+  font-size: 8px; color: #222; font-weight: 800;
+}
+.swatch-card.active .swatch-check { display: flex; }
+.theme-desc {
+  background: var(--olive-pale); border: 1px solid var(--border-light);
+  border-radius: 8px; padding: 12px 14px;
+  font-size: 12px; color: var(--text-mid); line-height: 1.65;
+  transition: all 0.2s;
+}
+.theme-desc strong { color: var(--text-dark); }
+
+/* ── PREVIEW ── */
+.preview-panel {
+  flex: 1; overflow-y: auto; background: #dedad2;
+  display: flex; align-items: flex-start; justify-content: center; padding: 28px 20px;
+}
+.preview-panel::-webkit-scrollbar { width: 5px; }
+.preview-panel::-webkit-scrollbar-thumb { background: #c4c0b8; border-radius: 4px; }
+.preview-wrapper { position: relative; }
+.ats-badge {
+  position: absolute; top: -10px; right: -10px; background: var(--success); color: #fff;
+  font-size: 10px; font-weight: 600; padding: 4px 11px; border-radius: 20px;
+  letter-spacing: 0.04em; box-shadow: 0 2px 8px rgba(0,0,0,0.15); z-index: 5;
+}
+
+/* ── CV DOC ── */
+#cv-preview {
+  width: 210mm; min-height: 297mm; background: #fff;
+  box-shadow: 0 10px 50px rgba(0,0,0,0.18);
+  font-family: 'DM Sans','Helvetica Neue',Arial,sans-serif;
+  font-size: 9.5pt; color: #1e1e1c;
+}
+.cv-header {
+  background: var(--th-header, #4a5240); color: #fff;
+  padding: 25pt 29pt 19pt;
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 18pt;
+}
+.cv-header-left { flex: 1; }
+.cv-name { font-family:'DM Serif Display',Georgia,serif; font-size:26pt; font-weight:400; line-height:1.1; margin-bottom:5pt; color:#fff; }
+.cv-title { font-size:9.5pt; color:rgba(255,255,255,0.72); font-weight:400; letter-spacing:0.03em; margin-bottom:8pt; }
+.cv-summary { font-size:8pt; color:rgba(255,255,255,0.83); line-height:1.55; max-width:360pt; }
+.cv-contact-col { min-width:130pt; display:flex; flex-direction:column; gap:5pt; padding-top:4pt; }
+.cv-contact-item { font-size:7.5pt; color:rgba(255,255,255,0.78); display:flex; align-items:center; gap:5pt; }
+.cv-contact-icon { font-size:9pt; opacity:0.65; }
+.cv-divider { height:4pt; background: var(--th-accentL, #c4a882); display:none; }
+.cv-body { display:grid; grid-template-columns:1fr 2.2fr; }
+.cv-left { background:var(--th-left-bg,#f5f2eb); padding:15pt 15pt 22pt; border-right:1pt solid var(--th-left-bd,#ddd9d2); }
+.cv-right { padding:15pt 22pt 22pt; }
+.cv-section { margin-bottom:14pt; }
+.cv-section-title {
+  font-size:7.5pt; font-weight:600; letter-spacing:0.1em; text-transform:uppercase;
+  color:var(--th-sec-ttl,#4a5240); border-bottom:1.5pt solid var(--th-sec-ln,#4a5240);
+  padding-bottom:2.5pt; margin-bottom:8pt;
+}
+.cv-entry { margin-bottom:10pt; }
+.cv-entry-header { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:2pt; flex-wrap:wrap; gap:3pt; }
+.cv-entry-title { font-weight:600; font-size:9pt; color:#1e1e1c; }
+.cv-entry-date { font-size:7pt; color:#8a8784; white-space:nowrap; background:var(--th-date-bg,#ede9e2); padding:1pt 5pt; border-radius:3pt; }
+.cv-entry-org { font-size:8pt; color:var(--th-org-clr,#6b7160); font-weight:500; margin-bottom:3pt; }
+.cv-entry-desc { font-size:7.5pt; color:#4a4844; line-height:1.5; }
+.cv-entry-desc ul { padding-left:9pt; }
+.cv-entry-desc li { margin-bottom:1.5pt; }
+.cv-skill-chip {
+  display:inline-block; background:var(--th-chip-bg,#4a5240); color:var(--th-chip-txt,#fff);
+  font-size:7pt; padding:2pt 6.5pt; border-radius:20pt; margin:1.5pt 1.5pt 1.5pt 0;
+}
+.cv-edu-entry { margin-bottom:9pt; }
+.cv-edu-school { font-weight:600; font-size:8.5pt; color:#1e1e1c; }
+.cv-edu-degree { font-size:7.5pt; color:var(--th-org-clr,#6b7160); margin:1pt 0; }
+.cv-edu-date { font-size:7pt; color:#8a8784; }
+.cv-edu-gpa {
+  display:inline-block; background:var(--th-gpa-bg,#e8f0e4); color:var(--th-gpa-txt,#3b6d11);
+  font-size:7pt; padding:1pt 5pt; border-radius:3pt; margin-top:2pt; font-weight:600;
+}
+.cv-achievement { font-size:7.5pt; color:#4a4844; margin-bottom:3.5pt; padding-left:9pt; position:relative; line-height:1.45; }
+.cv-achievement::before { content:'▸'; position:absolute; left:0; color:var(--th-ach-arr,#8b7355); font-size:6.5pt; top:1pt; }
+.cv-empty { color:#bbb; font-size:7.5pt; font-style:italic; }
+
+@media print {
+  body { background:white; }
+  header,.form-panel,.ats-badge { display:none!important; }
+  .app-body { height:auto; }
+  .preview-panel { background:white; padding:0; }
+  #cv-preview { box-shadow:none; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand"><div class="brand-dot"></div>ATS CV Builder</div>
+  <div class="header-actions">
+    <button class="btn btn-ghost" onclick="resetForm()">↺ Reset</button>
+    <button class="btn btn-primary" onclick="downloadPDF()">⬇ Download PDF</button>
+  </div>
+</header>
+
+<div class="app-body">
+  <div class="form-panel">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('personal')">👤 Profil</button>
+      <button class="tab-btn" onclick="switchTab('experience')">💼 Kerja</button>
+      <button class="tab-btn" onclick="switchTab('education')">🎓 Pendidikan</button>
+      <button class="tab-btn" onclick="switchTab('skills')">⚡ Skill</button>
+      <button class="tab-btn" onclick="switchTab('design')">🎨 Tema</button>
+    </div>
+
+    <!-- PROFIL -->
+    <div id="tab-personal" class="tab-content active">
+      <div class="ats-score">
+        <div class="ats-score-header">
+          <span class="ats-score-label">🎯 ATS Score</span>
+          <span class="ats-score-num" id="ats-num">0%</span>
+        </div>
+        <div class="ats-bar"><div class="ats-fill" id="ats-fill" style="width:0%"></div></div>
+        <div class="ats-tips" id="ats-tips"></div>
+      </div>
+      <div class="form-section">
+        <div class="section-label">Informasi Dasar</div>
+        <label>Nama Lengkap *</label>
+        <input type="text" id="p-name" placeholder="Nama Lengkap" oninput="updatePreview()">
+        <label>Jabatan / Posisi Target *</label>
+        <input type="text" id="p-title" placeholder="Software Engineer / UI/UX Designer" oninput="updatePreview()">
+        <label>Ringkasan Profesional *</label>
+        <textarea id="p-summary" rows="4" placeholder="Deskripsikan dirimu secara singkat — latar belakang, keunggulan, dan tujuan karir. Gunakan kata kunci yang relevan dengan posisi yang kamu lamar." oninput="updatePreview()"></textarea>
+      </div>
+      <div class="form-section">
+        <div class="section-label">Kontak</div>
+        <label>Email *</label>
+        <input type="email" id="p-email" placeholder="kamu@email.com" oninput="updatePreview()">
+        <div class="row-2">
+          <div><label>No. Telepon</label><input type="tel" id="p-phone" placeholder="08xx-xxxx-xxxx" oninput="updatePreview()"></div>
+          <div><label>Kota</label><input type="text" id="p-city" placeholder="Semarang, Jawa Tengah" oninput="updatePreview()"></div>
+        </div>
+        <label>LinkedIn (opsional)</label>
+        <input type="text" id="p-linkedin" placeholder="linkedin.com/in/nama-kamu" oninput="updatePreview()">
+      </div>
+    </div>
+
+    <!-- PENGALAMAN -->
+    <div id="tab-experience" class="tab-content">
+      <div class="form-section">
+        <div class="section-label">Pengalaman & Organisasi</div>
+        <div id="experience-list"></div>
+        <button class="btn btn-add" onclick="addExperience()">+ Tambah Pengalaman</button>
+      </div>
+    </div>
+
+    <!-- PENDIDIKAN -->
+    <div id="tab-education" class="tab-content">
+      <div class="form-section">
+        <div class="section-label">Riwayat Pendidikan</div>
+        <div id="education-list"></div>
+        <button class="btn btn-add" onclick="addEducation()">+ Tambah Pendidikan</button>
+      </div>
+      <div class="form-section">
+        <div class="section-label">Pencapaian & Penghargaan</div>
+        <div id="achievement-list"></div>
+        <button class="btn btn-add" onclick="addAchievement()">+ Tambah Pencapaian</button>
+      </div>
+    </div>
+
+    <!-- SKILL -->
+    <div id="tab-skills" class="tab-content">
+      <div class="form-section">
+        <div class="section-label">Skill & Keahlian</div>
+        <p style="font-size:11.5px;color:var(--text-light);margin-bottom:8px;line-height:1.5;">Ketik skill lalu tekan + atau Enter. ATS membaca kata kunci ini untuk mencocokkan posisi.</p>
+        <div class="skills-container" id="skills-display"></div>
+        <div class="skill-input-row">
+          <input type="text" id="skill-input" placeholder="Python, Figma, Project Management..." onkeydown="if(event.key==='Enter')addSkill()">
+          <button onclick="addSkill()">+</button>
+        </div>
+        <div style="margin-top:13px">
+          <div class="section-label" style="margin-bottom:7px">Saran Skill Populer</div>
+          <div id="suggested-skills" style="display:flex;flex-wrap:wrap;gap:5px"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TEMA -->
+    <div id="tab-design" class="tab-content">
+      <div class="picker-intro">
+        Pilih tema warna yang sesuai dengan <strong>industri dan kepribadianmu</strong>. Warna yang tepat membuat CV terasa lebih personal dan profesional.
+      </div>
+      <div class="form-section">
+        <div class="section-label">Pilih Tema</div>
+        <div class="color-swatches" id="color-swatches"></div>
+        <div class="theme-desc" id="theme-desc">Pilih tema di atas untuk melihat deskripsinya.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PREVIEW -->
+  <div class="preview-panel">
+    <div class="preview-wrapper">
+      <div class="ats-badge" id="ats-badge">ATS Ready</div>
+      <div id="cv-preview">
+        <div class="cv-header">
+          <div class="cv-header-left">
+            <div class="cv-name" id="cv-name">Nama Lengkap Kamu</div>
+            <div class="cv-title" id="cv-title">Posisi / Jabatan Target</div>
+            <div class="cv-summary" id="cv-summary">Ringkasan profesional kamu akan muncul di sini. Jelaskan keunggulan, pengalaman, dan tujuan karirmu secara singkat dan padat.</div>
+          </div>
+          <div class="cv-contact-col" id="cv-contact">
+            <div class="cv-contact-item"><span class="cv-contact-icon">✉</span><span>email@kamu.com</span></div>
+            <div class="cv-contact-item"><span class="cv-contact-icon">☎</span><span>08xx-xxxx-xxxx</span></div>
+            <div class="cv-contact-item"><span class="cv-contact-icon">📍</span><span>Kota, Provinsi</span></div>
+          </div>
+        </div>
+        <div class="cv-divider" id="cv-divider"></div>
+        <div class="cv-body">
+          <div class="cv-left">
+            <div class="cv-section">
+              <div class="cv-section-title">Pendidikan</div>
+              <div id="cv-education"><span class="cv-empty">Isi tab Pendidikan</span></div>
+            </div>
+            <div class="cv-section">
+              <div class="cv-section-title">Keahlian</div>
+              <div id="cv-skills"><span class="cv-empty">Tambahkan skill kamu</span></div>
+            </div>
+            <div class="cv-section">
+              <div class="cv-section-title">Pencapaian</div>
+              <div id="cv-achievements"><span class="cv-empty">Tambahkan penghargaan</span></div>
+            </div>
+          </div>
+          <div class="cv-right">
+            <div class="cv-section">
+              <div class="cv-section-title">Pengalaman & Organisasi</div>
+              <div id="cv-experience"><span class="cv-empty">Isi tab Pengalaman</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const THEMES = [
+  { id:'olive',      name:'Sage Green',    emoji:'🌿',
+    desc:'Warna hijau zaitun yang elegan — kesan matang, dapat dipercaya, dan profesional. Cocok untuk bisnis, hukum, konsultasi, dan keuangan.',
+    h:'#4a5240', h2:'#3a4132', acc:'#8b7355', accL:'#c4a882',
+    lb:'#f5f2eb', lbd:'#ddd9d2', st:'#4a5240', sl:'#4a5240',
+    cb:'#4a5240', ct:'#ffffff', db:'#ede9e2', oc:'#6b7160',
+    gb:'#e8f0e4', gt:'#3b6d11', aa:'#8b7355', div:false },
+
+  { id:'navy',       name:'Navy Blue',     emoji:'🌊',
+    desc:'Biru navy klasik yang selalu aman dan berkesan. Pilihan favorit untuk perbankan, korporat, teknik, dan semua bidang formal.',
+    h:'#1c3353', h2:'#142540', acc:'#2c5f8a', accL:'#7ab3d4',
+    lb:'#edf2f7', lbd:'#c8d8e8', st:'#1c3353', sl:'#1c3353',
+    cb:'#1c3353', ct:'#ffffff', db:'#dde8f2', oc:'#2c5f8a',
+    gb:'#ddf0f9', gt:'#155273', aa:'#2c5f8a', div:false },
+
+  { id:'burgundy',   name:'Burgundy',      emoji:'🍷',
+    desc:'Merah burgundy yang berani dan berkarakter. Pilihan tepat untuk bidang kreatif, komunikasi, fashion, PR, dan media.',
+    h:'#5c1a2a', h2:'#4a1320', acc:'#8b3045', accL:'#c47a8a',
+    lb:'#fdf0f2', lbd:'#e8c4cc', st:'#5c1a2a', sl:'#5c1a2a',
+    cb:'#5c1a2a', ct:'#ffffff', db:'#f5e0e4', oc:'#8b3045',
+    gb:'#fde8ec', gt:'#5c1a2a', aa:'#8b3045', div:false },
+
+  { id:'charcoal',   name:'Charcoal',      emoji:'🖤',
+    desc:'Abu charcoal yang minimalis dan modern. Identik dengan startup, teknologi, desain produk, dan bidang yang mengutamakan kesan clean.',
+    h:'#2c2c2c', h2:'#1e1e1e', acc:'#555', accL:'#999',
+    lb:'#f4f4f4', lbd:'#ddd', st:'#2c2c2c', sl:'#2c2c2c',
+    cb:'#2c2c2c', ct:'#ffffff', db:'#e8e8e8', oc:'#555',
+    gb:'#e4e4e4', gt:'#2c2c2c', aa:'#888', div:false },
+
+  { id:'forest',     name:'Forest',        emoji:'🌲',
+    desc:'Hijau hutan yang dalam dan natural. Sangat cocok untuk bidang lingkungan, pendidikan, NGO, kesehatan, dan organisasi sosial.',
+    h:'#1e4030', h2:'#152e22', acc:'#3a7a55', accL:'#7abf9a',
+    lb:'#edf5f0', lbd:'#c2dccb', st:'#1e4030', sl:'#1e4030',
+    cb:'#1e4030', ct:'#ffffff', db:'#d8eede', oc:'#3a7a55',
+    gb:'#d4eedb', gt:'#1e4030', aa:'#3a7a55', div:false },
+
+  { id:'slate',      name:'Slate Purple',  emoji:'💜',
+    desc:'Ungu abu-abu yang kreatif dan visioner. Pilihan ideal untuk UI/UX designer, product manager, data scientist, dan tech kreatif.',
+    h:'#3d3560', h2:'#2d2748', acc:'#6b5ea8', accL:'#a99ed4',
+    lb:'#f2f0fa', lbd:'#cdc8e8', st:'#3d3560', sl:'#3d3560',
+    cb:'#3d3560', ct:'#ffffff', db:'#e4e0f5', oc:'#6b5ea8',
+    gb:'#ebe8f8', gt:'#3d3560', aa:'#6b5ea8', div:false },
+
+  { id:'terracotta', name:'Terracotta',    emoji:'🏺',
+    desc:'Oranye terracotta yang hangat dan autentik. Sangat cocok untuk marketing, hospitality, HR, food & beverage, dan bidang yang penuh energi.',
+    h:'#7a3620', h2:'#602a18', acc:'#b05a38', accL:'#d4957a',
+    lb:'#fdf3ee', lbd:'#e8c8b8', st:'#7a3620', sl:'#7a3620',
+    cb:'#7a3620', ct:'#ffffff', db:'#f5e0d4', oc:'#b05a38',
+    gb:'#fde8dc', gt:'#7a3620', aa:'#b05a38', div:false },
+
+  { id:'midnight',   name:'Midnight',      emoji:'🌃',
+    desc:'Biru gelap hampir hitam dengan aksen teal — tampilan ultra-premium dan dramatis. Pilihan untuk posisi senior, eksekutif, dan C-level.',
+    h:'#0f1923', h2:'#080e15', acc:'#1a5c6e', accL:'#4da8be',
+    lb:'#eef4f6', lbd:'#b8d4dc', st:'#0f1923', sl:'#1a5c6e',
+    cb:'#0f1923', ct:'#ffffff', db:'#d8ecf2', oc:'#1a5c6e',
+    gb:'#d4eef5', gt:'#0f3a48', aa:'#1a5c6e', div:true },
+];
+
+let currentTheme = THEMES[0];
+let experiences=[], educations=[], achievements=[], skills=[];
+const suggestedList = [
+  'Microsoft Office','Google Workspace','Canva','Figma','Adobe Illustrator',
+  'Python','JavaScript','SQL','Excel','Power BI','Tableau',
+  'Project Management','Public Speaking','Team Leadership','Copywriting',
+  'Social Media Marketing','SEO','Content Writing','Data Analysis',
+  'Customer Service','Problem Solving','Critical Thinking'
+];
+
+function buildSwatches() {
+  document.getElementById('color-swatches').innerHTML = THEMES.map((t,i) => `
+    <div class="swatch-card${i===0?' active':''}" id="sw-${t.id}" onclick="applyTheme('${t.id}')" title="${t.name}">
+      <div class="swatch-top" style="background:${t.h}"></div>
+      <div class="swatch-bot" style="background:${t.lb}"></div>
+      <div class="swatch-label">${t.emoji} ${t.name}</div>
+      <div class="swatch-check">✓</div>
+    </div>`
+  ).join('');
+}
+
+function applyTheme(id) {
+  const t = THEMES.find(x=>x.id===id);
+  if (!t) return;
+  currentTheme = t;
+  const cv = document.getElementById('cv-preview');
+  const vars = {
+    '--th-header':t.h,'--th-header2':t.h2,'--th-accent':t.acc,'--th-accentL':t.accL,
+    '--th-left-bg':t.lb,'--th-left-bd':t.lbd,'--th-sec-ttl':t.st,'--th-sec-ln':t.sl,
+    '--th-chip-bg':t.cb,'--th-chip-txt':t.ct,'--th-date-bg':t.db,'--th-org-clr':t.oc,
+    '--th-gpa-bg':t.gb,'--th-gpa-txt':t.gt,'--th-ach-arr':t.aa
+  };
+  Object.entries(vars).forEach(([k,v])=>cv.style.setProperty(k,v));
+  const div = document.getElementById('cv-divider');
+  div.style.display = t.div ? 'block':'none';
+  div.style.background = t.accL;
+  document.querySelectorAll('.swatch-card').forEach(el=>el.classList.remove('active'));
+  document.getElementById('sw-'+id).classList.add('active');
+  document.getElementById('theme-desc').innerHTML = `<strong>${t.emoji} ${t.name}</strong> — ${t.desc}`;
+}
+
+function switchTab(id) {
+  const tabs=['personal','experience','education','skills','design'];
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',tabs[i]===id));
+  document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+}
+
+function renderSuggestedSkills() {
+  const cont = document.getElementById('suggested-skills');
+  cont.innerHTML='';
+  suggestedList.filter(s=>!skills.includes(s)).slice(0,12).forEach(s=>{
+    const b=document.createElement('button');
+    b.textContent=s;
+    b.style.cssText='background:#f0ede6;border:1px solid #ddd9d2;border-radius:20px;padding:3px 10px;font-size:11px;cursor:pointer;color:#4a5240;font-family:inherit;transition:background 0.12s;';
+    b.onmouseenter=()=>b.style.background='#e4dfd5';
+    b.onmouseleave=()=>b.style.background='#f0ede6';
+    b.onclick=()=>{skills.push(s);renderSkills();renderSuggestedSkills();updatePreview();};
+    cont.appendChild(b);
+  });
+}
+
+function addSkill(){const i=document.getElementById('skill-input'),v=i.value.trim();if(v&&!skills.includes(v)){skills.push(v);i.value='';renderSkills();renderSuggestedSkills();updatePreview();}}
+function removeSkill(i){skills.splice(i,1);renderSkills();renderSuggestedSkills();updatePreview();}
+function renderSkills(){document.getElementById('skills-display').innerHTML=skills.map((s,i)=>`<span class="skill-chip" onclick="removeSkill(${i})">${s}<span class="remove">×</span></span>`).join('');}
+
+function addExperience(){experiences.push({id:Date.now(),title:'',org:'',start:'',end:'',desc:''});renderExperiences();}
+function removeExperience(id){experiences=experiences.filter(e=>e.id!==id);renderExperiences();updatePreview();}
+function renderExperiences(){
+  document.getElementById('experience-list').innerHTML=experiences.map((e,idx)=>`
+    <div class="entry-card">
+      <div class="entry-card-header">
+        <span class="entry-card-title">Pengalaman ${idx+1}</span>
+        <button class="btn btn-danger" onclick="removeExperience(${e.id})">✕ Hapus</button>
+      </div>
+      <label>Jabatan / Posisi *</label>
+      <input type="text" value="${e.title}" placeholder="President of Student Organization" oninput="experiences[${idx}].title=this.value;updatePreview()">
+      <label>Nama Organisasi / Perusahaan *</label>
+      <input type="text" value="${e.org}" placeholder="Universitas / PT. Nama Perusahaan" oninput="experiences[${idx}].org=this.value;updatePreview()">
+      <div class="row-2">
+        <div><label>Mulai</label><input type="text" value="${e.start}" placeholder="Feb 2024" oninput="experiences[${idx}].start=this.value;updatePreview()"></div>
+        <div><label>Selesai</label><input type="text" value="${e.end}" placeholder="Present" oninput="experiences[${idx}].end=this.value;updatePreview()"></div>
+      </div>
+      <label>Deskripsi (poin-poin)</label>
+      <textarea placeholder="• Memimpin tim 20 orang&#10;• Meningkatkan keterlibatan anggota 40%" oninput="experiences[${idx}].desc=this.value;updatePreview()">${e.desc}</textarea>
+    </div>`).join('');
+}
+
+function addEducation(){educations.push({id:Date.now(),school:'',degree:'',field:'',start:'',end:'',gpa:''});renderEducations();}
+function removeEducation(id){educations=educations.filter(e=>e.id!==id);renderEducations();updatePreview();}
+function renderEducations(){
+  document.getElementById('education-list').innerHTML=educations.map((e,idx)=>`
+    <div class="entry-card">
+      <div class="entry-card-header">
+        <span class="entry-card-title">Pendidikan ${idx+1}</span>
+        <button class="btn btn-danger" onclick="removeEducation(${e.id})">✕ Hapus</button>
+      </div>
+      <label>Nama Institusi *</label>
+      <input type="text" value="${e.school}" placeholder="Universitas Bina Nusantara" oninput="educations[${idx}].school=this.value;updatePreview()">
+      <label>Jenjang *</label>
+      <select oninput="educations[${idx}].degree=this.value;updatePreview()">
+        <option ${!e.degree?'selected':''} value="">-- Pilih --</option>
+        ${['SMA/SMK','D3','S1','S2','S3'].map(d=>`<option ${e.degree===d?'selected':''}>${d}</option>`).join('')}
+      </select>
+      <label>Program Studi / Jurusan</label>
+      <input type="text" value="${e.field}" placeholder="Ilmu Komputer / Manajemen Bisnis" oninput="educations[${idx}].field=this.value;updatePreview()">
+      <div class="row-2">
+        <div><label>Tahun Masuk</label><input type="text" value="${e.start}" placeholder="2022" oninput="educations[${idx}].start=this.value;updatePreview()"></div>
+        <div><label>Tahun Lulus</label><input type="text" value="${e.end}" placeholder="2026 / Present" oninput="educations[${idx}].end=this.value;updatePreview()"></div>
+      </div>
+      <label>IPK (opsional)</label>
+      <input type="text" value="${e.gpa}" placeholder="3.84 / 4.00" oninput="educations[${idx}].gpa=this.value;updatePreview()">
+    </div>`).join('');
+}
+
+function addAchievement(){achievements.push({id:Date.now(),text:''});renderAchievements();}
+function removeAchievement(id){achievements=achievements.filter(a=>a.id!==id);renderAchievements();updatePreview();}
+function renderAchievements(){
+  document.getElementById('achievement-list').innerHTML=achievements.map((a,idx)=>`
+    <div class="entry-card" style="padding:9px 12px;">
+      <div class="entry-card-header" style="margin-bottom:5px;">
+        <span class="entry-card-title">Pencapaian ${idx+1}</span>
+        <button class="btn btn-danger" onclick="removeAchievement(${a.id})">✕</button>
+      </div>
+      <input type="text" value="${a.text}" placeholder="Best Mentor Award 2023/2024 — Binus University" oninput="achievements[${idx}].text=this.value;updatePreview()">
+    </div>`).join('');
+}
+
+function calcATSScore(){
+  let s=0;const tips=[];
+  const name=document.getElementById('p-name').value.trim();
+  const email=document.getElementById('p-email').value.trim();
+  const title=document.getElementById('p-title').value.trim();
+  const summary=document.getElementById('p-summary').value.trim();
+  const phone=document.getElementById('p-phone').value.trim();
+  if(name){s+=10;tips.push({c:'green',t:'✓ Nama lengkap sudah diisi'});}
+  else tips.push({c:'red',t:'✗ Nama lengkap wajib diisi'});
+  if(email){s+=10;tips.push({c:'green',t:'✓ Email sudah tersedia'});}
+  else tips.push({c:'red',t:'✗ Email diperlukan untuk ATS'});
+  if(phone){s+=5;tips.push({c:'green',t:'✓ No. telepon tersedia'});}
+  else tips.push({c:'amber',t:'◎ Tambahkan nomor telepon'});
+  if(title){s+=10;tips.push({c:'green',t:'✓ Posisi target sudah jelas'});}
+  else tips.push({c:'red',t:'✗ Posisi target penting untuk ATS'});
+  if(summary.length>80){s+=15;tips.push({c:'green',t:'✓ Ringkasan profesional lengkap'});}
+  else if(summary.length>20){s+=7;tips.push({c:'amber',t:'◎ Perluas ringkasan (min. 80 karakter)'});}
+  else tips.push({c:'red',t:'✗ Ringkasan profesional sangat membantu ATS'});
+  if(experiences.length>=2){s+=20;tips.push({c:'green',t:`✓ Pengalaman cukup (${experiences.length} entri)`});}
+  else if(experiences.length===1){s+=10;tips.push({c:'amber',t:'◎ Tambahkan lebih banyak pengalaman'});}
+  else tips.push({c:'red',t:'✗ Wajib ada minimal 1 pengalaman'});
+  if(educations.length>=1){s+=15;tips.push({c:'green',t:'✓ Riwayat pendidikan tersedia'});}
+  else tips.push({c:'red',t:'✗ Riwayat pendidikan wajib ada'});
+  if(skills.length>=5){s+=15;tips.push({c:'green',t:`✓ Skill lengkap (${skills.length} keahlian)`});}
+  else if(skills.length>=2){s+=8;tips.push({c:'amber',t:'◎ Tambahkan lebih banyak skill (min. 5)'});}
+  else tips.push({c:'red',t:'✗ Skill penting — ATS mencari kata kunci'});
+  s=Math.min(s,100);
+  document.getElementById('ats-num').textContent=s+'%';
+  document.getElementById('ats-fill').style.width=s+'%';
+  const badge=document.getElementById('ats-badge');
+  badge.textContent=s>=70?'✓ ATS Ready':s>=40?'◎ Perlu Diisi':'✗ Belum Lengkap';
+  badge.style.background=s>=70?'#4a7c59':s>=40?'#c4871a':'#c0392b';
+  document.getElementById('ats-tips').innerHTML=tips.slice(0,4).map(t=>`<div class="ats-tip"><div class="dot dot-${t.c}"></div><span>${t.t}</span></div>`).join('');
+}
+
+function updatePreview(){
+  const name=document.getElementById('p-name').value||'Nama Lengkap Kamu';
+  const title=document.getElementById('p-title').value||'Posisi / Jabatan Target';
+  const summary=document.getElementById('p-summary').value||'Ringkasan profesional kamu akan muncul di sini. Jelaskan keunggulan, pengalaman, dan tujuan karirmu secara singkat dan padat.';
+  const email=document.getElementById('p-email').value||'email@kamu.com';
+  const phone=document.getElementById('p-phone').value||'08xx-xxxx-xxxx';
+  const city=document.getElementById('p-city').value||'Kota, Provinsi';
+  const linkedin=document.getElementById('p-linkedin').value;
+  document.getElementById('cv-name').textContent=name;
+  document.getElementById('cv-title').textContent=title;
+  document.getElementById('cv-summary').textContent=summary;
+  let ch=`<div class="cv-contact-item"><span class="cv-contact-icon">✉</span><span>${email}</span></div><div class="cv-contact-item"><span class="cv-contact-icon">☎</span><span>${phone}</span></div><div class="cv-contact-item"><span class="cv-contact-icon">📍</span><span>${city}</span></div>`;
+  if(linkedin)ch+=`<div class="cv-contact-item"><span class="cv-contact-icon">🔗</span><span>${linkedin}</span></div>`;
+  document.getElementById('cv-contact').innerHTML=ch;
+  const expEl=document.getElementById('cv-experience');
+  expEl.innerHTML=experiences.length===0?'<span class="cv-empty">Isi tab Pengalaman</span>':experiences.map(e=>{
+    const lines=e.desc.split('\n').filter(l=>l.trim());
+    const desc=lines.length?'<div class="cv-entry-desc"><ul>'+lines.map(l=>`<li>${l.replace(/^[•\-\*]\s*/,'')}</li>`).join('')+'</ul></div>':'';
+    return`<div class="cv-entry"><div class="cv-entry-header"><span class="cv-entry-title">${e.title||'—'}</span><span class="cv-entry-date">${e.start}${e.end?' — '+e.end:''}</span></div><div class="cv-entry-org">${e.org||''}</div>${desc}</div>`;
+  }).join('');
+  const eduEl=document.getElementById('cv-education');
+  eduEl.innerHTML=educations.length===0?'<span class="cv-empty">Isi tab Pendidikan</span>':educations.map(e=>`<div class="cv-edu-entry"><div class="cv-edu-school">${e.school||'—'}</div><div class="cv-edu-degree">${[e.degree,e.field].filter(Boolean).join(' — ')}</div><div class="cv-edu-date">${e.start}${e.end?' – '+e.end:''}</div>${e.gpa?`<span class="cv-edu-gpa">IPK: ${e.gpa}</span>`:''}</div>`).join('');
+  document.getElementById('cv-skills').innerHTML=skills.length?skills.map(s=>`<span class="cv-skill-chip">${s}</span>`).join(''):'<span class="cv-empty">Tambahkan skill kamu</span>';
+  const filt=achievements.filter(a=>a.text);
+  document.getElementById('cv-achievements').innerHTML=filt.length?filt.map(a=>`<div class="cv-achievement">${a.text}</div>`).join(''):'<span class="cv-empty">Tambahkan penghargaan</span>';
+  calcATSScore();
+}
+
+function downloadPDF(){
+  const badge=document.getElementById('ats-badge');
+  badge.style.display='none';
+  const name=document.getElementById('p-name').value||'CV';
+  html2pdf().set({margin:0,filename:name.replace(/\s+/g,'_')+'_CV_ATS.pdf',image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(document.getElementById('cv-preview')).save().then(()=>{badge.style.display='';});
+}
+
+function resetForm(){
+  if(!confirm('Reset semua data? Ini tidak bisa dibatalkan.'))return;
+  ['p-name','p-title','p-summary','p-email','p-phone','p-city','p-linkedin'].forEach(id=>document.getElementById(id).value='');
+  experiences=[];educations=[];achievements=[];skills=[];
+  renderExperiences();renderEducations();renderAchievements();renderSkills();renderSuggestedSkills();updatePreview();
+}
+
+buildSwatches();
+applyTheme('olive');
+renderSuggestedSkills();
+updatePreview();
+</script>
+</body>
+</html>
